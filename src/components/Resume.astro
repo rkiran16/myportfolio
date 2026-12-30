@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { portfolio } from '../data/portfolio';
+---
+
+<div class="wrap resume py-16" id="resume" data-view>
+  <h1 class="mb-12 text-[clamp(2.6rem,7vw,5rem)]">Resume</h1>
+
+  <div class="grid grid-cols-[minmax(0,1fr)_290px] gap-18 max-[800px]:grid-cols-1 max-[800px]:gap-0">
+    <div>
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Career profile</h2>
+        <p>{portfolio.careerProfile}</p>
+      </section>
+
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Experience</h2>
+        {portfolio.experience.map((job) => (
+          <article class="border-t border-[var(--line)] py-6.5">
+            <h3 class="mb-1 text-[1.35rem]">{job.title}</h3>
+            <p class="text-[var(--muted)]">
+              {job.organization}, {job.period}
+            </p>
+            {job.paragraphs.map((p) => (
+              <p class="mt-3 max-w-[68ch]">{p}</p>
+            ))}
+          </article>
+        ))}
+      </section>
+    </div>
+
+    <aside aria-label="Credentials and contact">
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Certifications</h2>
+        <ul class="space-y-3.5">
+          {portfolio.certifications.map((cert) => (
+            <li>
+              <a
+                href={cert.url}
+                target="_blank"
+                rel="noreferrer"
+                class="flex items-center gap-3"
+              >
+                <Image
+                  src={cert.badge}
+                  alt=""
+                  width={88}
+                  height={88}
+                  class="h-11 w-11 shrink-0 object-contain"
+                />
+                <span>{cert.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Education</h2>
+        <ul class="space-y-3.5">
+          {portfolio.education.map((ed) => (
+            <li>
+              {ed.degree}
+              <br />
+              <span class="text-[var(--muted)]">
+                {ed.school}, {ed.period}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Tech stack</h2>
+        <ul class="flex flex-wrap gap-x-4.5 gap-y-0.5 text-[0.95rem] text-[var(--muted)]">
+          {portfolio.skills.map((skill) => <li>{skill}</li>)}
+        </ul>
+      </section>
+
+      <section class="mb-13">
+        <h2 class="mb-5 text-[1.6rem]">Contact</h2>
+        <ul class="flex flex-wrap gap-x-6 gap-y-1.5">
+          {portfolio.contact.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noreferrer' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>

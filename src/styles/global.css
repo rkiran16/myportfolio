@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #072123;
+  --panel: #0a3033;
+  --line: #18494d;
+  --text: #f6fcff;
+  --muted: #ccffe3;
+  --accent: #1de8b1;
+  --on-accent: #072123;
+  --font-sans: "Familjen Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 100px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+.wrap {
+  width: min(1240px, 100% - 56px);
+  margin-inline: auto;
+}
+
+.js [data-view][hidden] {
+  display: none;
+}
+
+/* Featured Work samples: overlapping panel on desktop */
+.feature {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: center;
+  margin-bottom: clamp(72px, 13vh, 130px);
+}
+
+.feature .shot {
+  grid-area: 1 / 1 / 2 / 8;
+  overflow: hidden;
+  border-radius: 4px;
+  aspect-ratio: 16 / 9;
+  background: var(--panel);
+}
+
+.feature .shot img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+}
+
+.feature .info {
+  grid-area: 1 / 7 / 2 / 13;
+  z-index: 1;
+}
+
+.feature h3 {
+  font-size: clamp(1.8rem, 3.8vw, 3.1rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  padding-left: calc(100% / 6 + 16px);
+}
+
+.feature .info > p {
+  padding: 24px 28px;
+  background: var(--panel);
+  border-radius: 4px;
+}
+
+.feature .stack {
+  padding-left: calc(100% / 6 + 16px);
+}
+
+.feature:nth-of-type(even) .shot {
+  grid-column: 6 / 13;
+}
+
+.feature:nth-of-type(even) .info {
+  grid-column: 1 / 7;
+}
+
+.feature:nth-of-type(even) :is(h3, .stack) {
+  padding-left: 0;
+  padding-right: calc(100% / 6 + 16px);
+}
+
+@media (max-width: 800px) {
+  .wrap {
+    width: min(1240px, 100% - 36px);
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .feature .info {
+    display: contents;
+  }
+
+  .feature h3 {
+    order: -1;
+  }
+
+  .feature :is(h3, .stack),
+  .feature:nth-of-type(even) :is(h3, .stack) {
+    padding: 0;
+    margin: 0;
+  }
+}
+
+/* Motion: only when JS runs and Reader has not asked for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-drift],
+  .js [data-hero],
+  .js .shot img {
+    will-change: transform;
+  }
+
+  .js .intro h1 span,
+  .js .statement,
+  .js .intro-body {
+    animation: arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .js .intro h1 span + span {
+    animation-delay: 0.1s;
+  }
+
+  .js .statement {
+    animation-delay: 0.2s;
+  }
+
+  .js .intro-body {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 32px;
+    }
+  }
+}
