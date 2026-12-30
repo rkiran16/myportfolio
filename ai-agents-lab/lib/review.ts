@@ -16,8 +16,8 @@ import {
  * Every step is traced with tokens, latency, and estimated cost.
  */
 
-const FAST_MODEL = process.env.ANTHROPIC_MODEL_FAST ?? "claude-haiku-4-5";
-const SMART_MODEL = process.env.ANTHROPIC_MODEL_SMART ?? "claude-sonnet-4-5";
+export const FAST_MODEL = process.env.ANTHROPIC_MODEL_FAST ?? "claude-haiku-4-5";
+export const SMART_MODEL = process.env.ANTHROPIC_MODEL_SMART ?? "claude-sonnet-4-5";
 
 /** USD per million tokens (approximate list prices, used for estimates). */
 function priceFor(model: string): { input: number; output: number } {
@@ -35,7 +35,7 @@ function getClient(): Anthropic {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "No ANTHROPIC_API_KEY configured on the server. Add it in the deployment environment (see .env.example), or try a sample PR.",
+      "No ANTHROPIC_API_KEY configured on the server. Add it in the deployment environment (see .env.example), or try a sample.",
     );
   }
   client ??= new Anthropic({ apiKey });
@@ -47,7 +47,7 @@ interface CallResult {
   trace: TraceStep;
 }
 
-async function callModel(
+export async function callModel(
   label: string,
   model: string,
   system: string,
@@ -83,7 +83,7 @@ async function callModel(
 }
 
 /** Extracts and validates a JSON object from a model response. */
-function parseJSON<T>(raw: string, schema: { parse: (v: unknown) => T }): T {
+export function parseJSON<T>(raw: string, schema: { parse: (v: unknown) => T }): T {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start === -1 || end === -1) throw new Error("Model did not return JSON");
