@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Rebuilt Portfolio (built static site)', () => {
-  test('renders corrected record with all six Work samples and no deleted facts', async ({ page }) => {
+  test('renders corrected record with all seven Work samples and no deleted facts', async ({ page }) => {
     await page.goto('/');
 
     const bodyText = await page.locator('body').innerText();
@@ -20,6 +20,7 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
     );
 
     const expectedWork = [
+      'AgentLab — AI PR Review Agent',
       'Hydrogen e-Commerce',
       'Design System with Storybook',
       'Exposure',
@@ -30,6 +31,9 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
     for (const title of expectedWork) {
       await expect(page.getByRole('link', { name: title })).toBeVisible();
     }
+    await expect(
+      page.getByRole('link', { name: 'AgentLab — AI PR Review Agent' }),
+    ).toHaveAttribute('href', 'https://ai-agents-lab-jet.vercel.app/');
   });
 
   test('switches between Overview and Resume views with focus management and #resume deep-link', async ({ page }) => {
