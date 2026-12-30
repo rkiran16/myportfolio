@@ -1,0 +1,40 @@
+---
+import { portfolio } from '../data/portfolio';
+---
+
+<header class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg)]">
+  <div class="wrap flex flex-wrap items-center gap-x-7 gap-y-2 py-3.5 max-[800px]:gap-x-4 max-[800px]:gap-y-1 max-[800px]:py-2.5 max-[800px]:text-[0.95rem]">
+    <a
+      href="#overview"
+      class="mr-auto font-bold no-underline max-[800px]:w-full"
+    >
+      {portfolio.fullName}
+    </a>
+
+    <nav aria-label="Views" class="flex gap-6 max-[800px]:mr-auto max-[800px]:gap-4">
+      <a
+        href="#overview"
+        data-view-link
+        class="border-b-2 border-transparent py-1.5 no-underline aria-[current=page]:border-[var(--accent)]"
+      >
+        Overview
+      </a>
+      <a
+        href="#resume"
+        data-view-link
+        class="border-b-2 border-transparent py-1.5 no-underline aria-[current=page]:border-[var(--accent)]"
+      >
+        Resume
+      </a>
+    </nav>
+
+    <a
+      href={portfolio.resumePdfUrl}
+      target="_blank"
+      rel="noreferrer"
+      class="inline-block rounded border border-[var(--accent)] px-4 py-2 font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)] max-[800px]:px-2.5 max-[800px]:py-1.5"
+    >
+      Download Resume PDF
+    </a>
+  </div>
+</header>

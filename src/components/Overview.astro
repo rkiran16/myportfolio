@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import { portfolio } from '../data/portfolio';
+import WorkSamples from './WorkSamples.astro';
+---
+
+<div class="wrap" id="overview" data-view>
+  <section
+    class="intro py-[clamp(56px,11vh,120px)] pb-[clamp(72px,14vh,150px)]"
+    aria-label="Introduction"
+  >
+    <h1 class="-mx-[0.04em] text-[clamp(2.9rem,13vw,12.5rem)] leading-[0.88] tracking-[-0.045em]">
+      <span data-hero="-1" class="block w-max max-w-full">{portfolio.firstName}</span>
+      <span data-hero="1" class="block w-max max-w-full">{portfolio.lastName}</span>
+    </h1>
+
+    <p class="statement mt-9 max-w-[30ch] text-[clamp(1.4rem,2.6vw,2.1rem)] leading-[1.25] text-[var(--muted)]">
+      {portfolio.statement}
+    </p>
+
+    <div class="intro-body mt-10 grid grid-cols-[auto_minmax(0,60ch)] items-start justify-start gap-8 max-[800px]:grid-cols-1">
+      <Image
+        src={portfolio.avatar}
+        alt={portfolio.fullName}
+        width={352}
+        height={352}
+        class="h-44 w-44 rounded-md object-cover"
+      />
+      <div>
+        <p>{portfolio.intro}</p>
+
+        <ul
+          class="stack mt-4.5 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[0.95rem] text-[var(--muted)]"
+          aria-label="Tech stack"
+        >
+          {portfolio.skills.map((skill) => <li>{skill}</li>)}
+        </ul>
+
+        <ul
+          class="contact mt-6 flex flex-wrap gap-x-6 gap-y-1.5"
+          aria-label="Contact"
+        >
+          {portfolio.contact.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noreferrer' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <WorkSamples />
+</div>

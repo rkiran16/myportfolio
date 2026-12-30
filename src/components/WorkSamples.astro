@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { portfolio } from '../data/portfolio';
+
+const featured = portfolio.workSamples.filter((w) => w.featured);
+const more = portfolio.workSamples.filter((w) => !w.featured);
+---
+
+<section class="work" aria-labelledby="work-title">
+  <h2 id="work-title" class="mb-10 text-[2rem]">Work samples</h2>
+
+  {featured.map((sample) => (
+    <article class="feature">
+      <div class="shot">
+        <Image src={sample.image} alt="" width={1120} />
+      </div>
+      <div class="info">
+        <h3>
+          <a
+            href={sample.url}
+            target="_blank"
+            rel="noreferrer"
+            class="no-underline hover:underline focus-visible:underline"
+          >
+            {sample.title}
+          </a>
+        </h3>
+        <p>{sample.description}</p>
+        <ul class="stack mt-4.5 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[0.95rem] text-[var(--muted)]">
+          {sample.stack.map((tech) => <li>{tech}</li>)}
+        </ul>
+      </div>
+    </article>
+  ))}
+
+  <ul class="more">
+    {more.map((sample) => (
+      <li class="overflow-x-clip border-t border-[var(--line)] py-6.5 last:border-b">
+        <h3
+          data-drift="22"
+          class="mb-1.5 w-max max-w-full text-[clamp(1.7rem,4.2vw,3.6rem)] tracking-[-0.035em]"
+        >
+          <a
+            href={sample.url}
+            target="_blank"
+            rel="noreferrer"
+            class="no-underline hover:underline focus-visible:underline"
+          >
+            {sample.title}
+          </a>
+        </h3>
+        <p class="max-w-[70ch] text-[var(--muted)]">{sample.description}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="my-22 mb-10 flex flex-wrap items-center justify-between gap-5">
+    <h2 class="text-[clamp(1.6rem,3vw,2.3rem)]">See the full work history</h2>
+    <div class="flex flex-wrap gap-3">
+      <a
+        href="#resume"
+        class="inline-block rounded border border-[var(--accent)] px-4 py-2 font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+      >
+        Open Resume
+      </a>
+    </div>
+  </div>
+</section>
