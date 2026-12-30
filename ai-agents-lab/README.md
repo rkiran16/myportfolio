@@ -13,9 +13,15 @@ Paste a public GitHub PR URL and get a structured code review:
 
 Two canned sample PRs are built in so visitors get the full experience instantly without API credits.
 
-## Mode 2: Workflow Builder (in progress)
+## Mode 2: Workflow Builder
 
-Multi-step autonomous workflows (Plan → Gather → Draft → human approval → Export) reusing the same agent infrastructure: structured outputs, tool calls, and per-step tracing.
+Multi-step agentic workflows with a human checkpoint, reusing the same infrastructure (structured outputs, tool calls, per-step tracing):
+
+1. **Repository Brief** — paste a public repo URL (or `owner/repo`); the agent gathers metadata, README, and root tree via the GitHub API, analyzes them, and drafts a technical brief.
+2. **Issue → Implementation Plan** — paste a GitHub issue URL; the agent fetches the issue + comments and repo context, then drafts a plan (approach, steps, files likely touched, risks, testing).
+3. **Freeform Goal** — describe any goal (plus optional context); the agent clarifies it and drafts the requested document.
+
+Each run streams tool/analyze/draft steps and draft sections live, then pauses at a **human checkpoint** where every section is editable before Markdown export. A canned sample workflow runs instantly with no API key.
 
 ## Stack
 

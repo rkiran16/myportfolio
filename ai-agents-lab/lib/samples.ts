@@ -1,4 +1,4 @@
-import type { ReviewResult } from "./types";
+import type { ReviewResult, WorkflowResult } from "./types";
 
 /**
  * Canned sample reviews so visitors can try the full experience instantly,
@@ -233,3 +233,66 @@ export const SAMPLE_REVIEWS: SampleReview[] = [sampleRestApi, sampleReactHook];
 export function getSample(id: string): SampleReview | undefined {
   return SAMPLE_REVIEWS.find((s) => s.id === id);
 }
+
+/** Canned Mode 2 result so visitors can try the builder checkpoint instantly. */
+export const SAMPLE_WORKFLOW: WorkflowResult = {
+  template: "repo-brief",
+  title: "next.js — Technical Brief (sample data)",
+  intro:
+    "A sample Workflow Builder result: the agent gathered repository context via the GitHub API, analyzed it, and drafted this brief. In a live run the brief is generated from the actual repository you provide.",
+  sections: [
+    {
+      heading: "Overview",
+      body: "Next.js is a React framework for building full-stack web applications, providing routing, rendering (server/client components), data fetching, and deployment tooling in one toolchain.\n\n- Developed by Vercel and the open-source community\n- Monorepo containing the framework, examples, and tooling\n- A good example of a large TypeScript codebase organized around packages",
+    },
+    {
+      heading: "Architecture & structure",
+      body: "The repository is a pnpm-workspace monorepo. The core framework lives in a `next` package, with supporting packages for things like ESLint configuration, fingerprinting/build plumbing, and create-next-app scaffolding.\n\n- `packages/` holds the publishable units\n- Examples and docs live alongside the packages\n- Turborepo coordinates build/test pipelines across the workspace",
+    },
+    {
+      heading: "Key components",
+      body: "- **The `next` package** — the CLI, dev server, production server, and the App Router/page rendering pipeline.\n- **Compiler layer** — native (Rust/SWC-based) transforms for speed.\n- **Create-next-app** — the scaffolding package new projects start from.\n- **Examples** — dozens of small apps demonstrating features end-to-end (a great learning resource).",
+    },
+    {
+      heading: "Getting started",
+      body: "Clone the repo, enable the pinned toolchain (Node/pnpm versions are declared in the repo), install workspace dependencies, and build the `next` package before running examples against the local build.\n\n- Start from a small example app to see the framework in action\n- Use the `create-next-app` examples as templates for new projects",
+    },
+    {
+      heading: "Notable patterns & caveats",
+      body: "- Large monorepos trade simplicity for powerful tooling: expect workspace-level config (pnpm + Turborepo) rather than a single package.json-driven setup.\n- Because this is a sample, details are intentionally high-level — a live run grounds every section in the fetched README, file tree, and metadata of the specific repo you name, and flags anything unknown instead of guessing.",
+    },
+  ],
+  sources: ["https://github.com/vercel/next.js"],
+  trace: [
+    {
+      label: "Tool: fetch repository",
+      model: "github-api",
+      inputTokens: 0,
+      outputTokens: 0,
+      latencyMs: 640,
+      costUSD: 0,
+      status: "sample",
+    },
+    {
+      label: "Analyze repository",
+      model: "claude-haiku-4-5",
+      inputTokens: 5210,
+      outputTokens: 402,
+      latencyMs: 1610,
+      costUSD: 0.0072,
+      status: "sample",
+    },
+    {
+      label: "Draft technical brief",
+      model: "claude-sonnet-4-5",
+      inputTokens: 2310,
+      outputTokens: 1490,
+      latencyMs: 7210,
+      costUSD: 0.0293,
+      status: "sample",
+    },
+  ],
+  mode: "sample",
+  totalCostUSD: 0.0365,
+  totalLatencyMs: 9460,
+};
