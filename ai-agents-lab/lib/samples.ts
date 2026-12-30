@@ -112,7 +112,7 @@ const sampleRestApi: SampleReview = {
       },
       {
         label: "Review 1",
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-5-6",
         inputTokens: 4120,
         outputTokens: 1287,
         latencyMs: 6400,
@@ -214,7 +214,7 @@ const sampleReactHook: SampleReview = {
       },
       {
         label: "Review 1",
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-5-6",
         inputTokens: 2980,
         outputTokens: 1044,
         latencyMs: 5200,
@@ -284,7 +284,7 @@ export const SAMPLE_WORKFLOW: WorkflowResult = {
     },
     {
       label: "Draft technical brief",
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 2310,
       outputTokens: 1490,
       latencyMs: 7210,
