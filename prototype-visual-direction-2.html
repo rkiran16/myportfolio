@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE (THROWAWAY), round 2 of "What visual direction should the spec commit to?"
+  Three looks on the chosen two-view arrangement, via ?variant=D|E|F or the bottom bar.
+    D: leans on v4.brittanychiang.com   E: leans on seyi.dev   F: a blend of both
+  The content is plain HTML, so it reads without JavaScript (both views then show in sequence).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototype: visual direction, round 2 (D / E / F)</title>
+<script>
+  const VARIANTS = { D: "Layered", E: "Big type", F: "Blend" };
+  const readVariant = () => {
+    const v = (new URLSearchParams(location.search).get("variant") || "F").toUpperCase();
+    return VARIANTS[v] ? v : "F";
+  };
+  document.documentElement.dataset.variant = readVariant();
+  document.documentElement.classList.add("js");
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Bricolage+Grotesque:wght@400;600;700&family=Familjen+Grotesk:wght@400;600;700&display=swap" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* ---------- Tokens ---------- */
+  html, html[data-variant="F"] {
+    --bg: #072123; --panel: #0A3033; --line: #18494d;
+    --text: #F6FCFF; --muted: #CCFFE3; --accent: #1DE8B1; --on-accent: #072123;
+    --display: "Familjen Grotesk", "Helvetica Neue", sans-serif;
+    --body: "Familjen Grotesk", "Helvetica Neue", sans-serif;
+    --display-weight: 700;
+  }
+  html[data-variant="D"] {
+    --bg: #1c1526; --panel: #2a2038; --line: #453858;
+    --text: #efe9f6; --muted: #b3a8c4; --accent: #ffb84d; --on-accent: #1c1526;
+    --display: "Bricolage Grotesque", "Helvetica Neue", sans-serif;
+    --body: "Bricolage Grotesque", "Helvetica Neue", sans-serif;
+  }
+  html[data-variant="E"] {
+    --bg: #171717; --panel: #222120; --line: #55514a;
+    --text: #e6e1d6; --muted: #aaa497; --accent: #e6e1d6; --on-accent: #171717;
+    --display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
+    --body: "Familjen Grotesk", "Helvetica Neue", sans-serif;
+    --display-weight: 800;
+  }
+
+  /* ---------- Base ---------- */
+  html { scroll-padding-top: 100px; background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 var(--body); padding-bottom: 96px; overflow-x: clip; }
+  h1, h2, h3, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  h1, h2, h3 { font-family: var(--display); font-weight: var(--display-weight); line-height: 1.05; text-wrap: balance; }
+  a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--accent); }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+  .muted { color: var(--muted); }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; z-index: 50; padding: 10px 16px; background: var(--accent); color: var(--on-accent); }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+  header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 14px 0; }
+  .bar .name { margin-right: auto; font-weight: 700; text-decoration: none; }
+  .bar nav { display: flex; gap: 24px; }
+  .bar nav a { padding: 6px 0; text-decoration: none; border-bottom: 2px solid transparent; }
+  .bar nav a[aria-current] { border-color: var(--accent); }
+  .btn { display: inline-block; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .btn:hover { background: var(--accent); color: var(--on-accent); }
+
+  .js [data-view][hidden] { display: none; }
+
+  /* ---------- Introduction ---------- */
+  .intro { padding: clamp(56px, 11vh, 120px) 0 clamp(72px, 14vh, 150px); }
+  .intro h1 span { display: block; width: max-content; max-width: 100%; }
+  .statement { color: var(--muted); }
+  .intro-body { display: grid; grid-template-columns: auto minmax(0, 60ch); gap: 32px; align-items: start; justify-content: start; margin-top: 40px; }
+  .intro-body img { width: 176px; height: 176px; object-fit: cover; border-radius: 6px; }
+  .stack { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 18px; color: var(--muted); font-size: .95rem; }
+  .contact { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 24px; }
+
+  /* ---------- Work samples ---------- */
+  .work > h2, .resume h2 { font-size: 2rem; margin-bottom: 40px; }
+  .feature { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; margin-bottom: clamp(72px, 13vh, 130px); }
+  .feature .shot { grid-area: 1 / 1 / 2 / 8; overflow: hidden; border-radius: 4px; aspect-ratio: 16 / 9; background: var(--panel); }
+  .feature .shot img { width: 100%; height: 112%; object-fit: cover; }
+  .feature .info { grid-area: 1 / 7 / 2 / 13; z-index: 1; }
+  .feature h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: 18px; padding-left: calc(100% / 6 + 16px); }
+  .feature .info > p { padding: 24px 28px; background: var(--panel); border-radius: 4px; }
+  .feature .stack { padding-left: calc(100% / 6 + 16px); }
+  .feature:nth-of-type(even) .shot { grid-column: 6 / 13; }
+  .feature:nth-of-type(even) .info { grid-column: 1 / 7; }
+  .feature:nth-of-type(even) :is(h3, .stack) { padding-left: 0; padding-right: calc(100% / 6 + 16px); }
+  .more li { border-top: 1px solid var(--line); padding: 26px 0; overflow-x: clip; }
+  .more li:last-child { border-bottom: 1px solid var(--line); }
+  .more h3 { font-size: 1.35rem; margin-bottom: 6px; }
+  .more p { max-width: 70ch; color: var(--muted); }
+  .to-resume { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin: 88px 0 40px; }
+  .to-resume h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* ---------- Resume ---------- */
+  .resume { padding: 64px 0; }
+  .resume h1 { font-size: clamp(2.6rem, 7vw, 5rem); margin-bottom: 48px; }
+  .resume-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 72px; }
+  .resume h2 { font-size: 1.6rem; margin-bottom: 20px; }
+  .resume section { margin-bottom: 52px; }
+  .job { padding: 26px 0; border-top: 1px solid var(--line); }
+  .job h3 { font-size: 1.35rem; margin-bottom: 4px; }
+  .job p + p { margin-top: 12px; max-width: 68ch; }
+  .resume aside li { margin-bottom: 14px; }
+  .certs a { display: flex; gap: 12px; align-items: center; }
+  .certs img { width: 44px; height: 44px; object-fit: contain; }
+  .resume aside .stack, .resume aside .contact { margin-top: 0; }
+  .resume aside :is(.stack, .contact) li { margin: 0; }
+
+  /* ---------- D: Layered ---------- */
+  html[data-variant="D"] .intro h1, html[data-variant="D"] .statement { font-size: clamp(2.5rem, 6.4vw, 5rem); letter-spacing: -.025em; line-height: 1.08; }
+  html[data-variant="D"] .intro h1 span { display: inline; }
+  html[data-variant="D"] .statement { font-family: var(--display); font-weight: 700; max-width: 16ch; }
+  @media (min-width: 1300px) {
+    html[data-variant="D"] .intro .contact { position: fixed; left: 28px; bottom: 0; z-index: 5; margin: 0; writing-mode: vertical-rl; flex-wrap: nowrap; font-size: .9rem; }
+    html[data-variant="D"] .intro .contact::after { content: ""; width: 1px; height: 90px; background: var(--muted); align-self: center; }
+  }
+
+  /* ---------- E: Big type ---------- */
+  html[data-variant="E"] .wrap { width: min(1600px, 100% - 56px); }
+  html[data-variant="E"] .intro { padding-top: 48px; }
+  html[data-variant="E"] .intro h1 { font-size: min((100vw - 56px) * .184, 294px); line-height: .86; text-transform: uppercase; }
+  html[data-variant="E"] .statement { display: none; }
+  html[data-variant="E"] .intro-body { margin-left: auto; width: fit-content; }
+  html[data-variant="E"] .feature { display: block; border-top: 1px solid var(--line); padding-top: 28px; margin-bottom: 72px; overflow-x: clip; }
+  html[data-variant="E"] .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; align-items: end; }
+  html[data-variant="E"] .feature .info { display: contents; }
+  html[data-variant="E"] .feature h3 { grid-column: 1 / -1; order: -1; padding: 0; margin: 0; width: max-content; max-width: 100%; font-size: clamp(2.4rem, 8.4vw, 9rem); line-height: .95; text-transform: uppercase; }
+  html[data-variant="E"] .feature .shot { grid-area: 2 / 1 / 4 / 2; border-radius: 0; }
+  html[data-variant="E"] .feature .info > p { grid-area: 2 / 2; background: none; padding: 0; max-width: 46ch; }
+  html[data-variant="E"] .feature .stack { grid-area: 3 / 2; padding: 0; margin: 0; }
+  html[data-variant="E"] .more h3 { width: max-content; max-width: 100%; font-size: clamp(2rem, 5.6vw, 6rem); line-height: 1; text-transform: uppercase; }
+  html[data-variant="E"] :is(h3, h1) a { text-decoration: none; }
+  html[data-variant="E"] :is(h3 a:hover, h3 a:focus-visible) { text-decoration: underline; text-decoration-thickness: 3px; }
+  html[data-variant="E"] .resume h1 { font-size: clamp(4rem, 17vw, 17rem); line-height: .86; text-transform: uppercase; }
+  html[data-variant="E"] .job h3 { font-size: clamp(1.8rem, 3.4vw, 3.2rem); }
+
+  /* ---------- F: Blend ---------- */
+  html:not([data-variant="D"]):not([data-variant="E"]) .intro h1 { font-size: clamp(2.9rem, 13vw, 12.5rem); letter-spacing: -.045em; line-height: .88; margin-inline: -.04em; }
+  html[data-variant="F"] .wrap { width: min(1240px, 100% - 56px); }
+  html[data-variant="F"] .statement { font-size: clamp(1.4rem, 2.6vw, 2.1rem); margin-top: 36px; max-width: 30ch; line-height: 1.25; }
+  html[data-variant="F"] .more h3 { width: max-content; max-width: 100%; font-size: clamp(1.7rem, 4.2vw, 3.6rem); letter-spacing: -.035em; }
+  html[data-variant="F"] .feature h3 { font-size: clamp(1.8rem, 3.8vw, 3.1rem); letter-spacing: -.03em; }
+  html[data-variant="F"] h3 a { text-decoration: none; }
+  html[data-variant="F"] h3 a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+  /* ---------- Motion: only when JS runs and the Reader has not asked for less ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-drift], .js .shot img { will-change: transform; }
+    html[data-variant="D"].js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease-out, transform .6s cubic-bezier(.2, .7, .2, 1); }
+    html[data-variant="D"].js .reveal.seen { opacity: 1; transform: none; }
+    .js .intro h1 span, .js .statement, .js .intro-body { animation: arrive .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .js .intro h1 span + span { animation-delay: .1s; }
+    .js .statement { animation-delay: .2s; }
+    .js .intro-body { animation-delay: .3s; }
+    @keyframes arrive { from { opacity: 0; translate: 0 32px; } }
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 800px) {
+    .bar { gap: 4px 16px; padding: 10px 0; font-size: .95rem; }
+    .bar .name { width: 100%; }
+    .bar nav { gap: 16px; }
+    .bar .btn { padding: 6px 10px; }
+    .bar nav { margin-right: auto; }
+    .intro-body, .resume-grid { grid-template-columns: minmax(0, 1fr); }
+    .resume-grid { gap: 0; }
+    html .feature, html[data-variant="E"] .feature { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+    html .feature .info { display: contents; }
+    html .feature h3 { order: -1; }
+    html .feature :is(h3, .stack), html .feature:nth-of-type(even) :is(h3, .stack) { padding: 0; margin: 0; }
+  }
+
+  /* ---------- Prototype switcher (not part of the design) ---------- */
+  .switcher { display: none; }
+  .js .switcher { position: fixed; bottom: 16px; left: 50%; translate: -50% 0; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 99px; background: #fff; color: #111; font: 600 14px/1 system-ui; box-shadow: 0 6px 24px #0008; white-space: nowrap; }
+  .switcher button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #111; color: #fff; font-size: 16px; cursor: pointer; }
+  .switcher button:focus-visible { outline-color: #1d4ed8; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="name" href="#overview">Ravi Kanculakunta</a>
+    <nav aria-label="Views">
+      <a href="#overview">Overview</a>
+      <a href="#resume">Resume</a>
+    </nav>
+    <a class="btn" href="https://raviresumebucket.s3.us-east-1.amazonaws.com/Ravi_kanculakunta_-Sr_Front_End_Developer.pdf">Download Resume PDF</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap" id="overview" data-view>
+    <section class="intro" aria-label="Introduction">
+      <h1><span data-hero="-1">Ravi</span> <span data-hero="1">Kanculakunta</span></h1>
+      <p class="statement">I like to build things that live on the internet.</p>
+      <div class="intro-body">
+        <img src="./src/components/ProfileImage/avatar.jpg" alt="Ravi Kanculakunta" />
+        <div>
+          <p>I work as a Sr. Front-End Developer at IBM iX, currently on the React Native app for General Motors. I started my career as an Adobe Flex developer, then moved into web development with HTML, JS, and CSS.</p>
+          <ul class="stack" aria-label="Tech stack"><li>React</li><li>React Native</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Sass</li><li>Node.js</li><li>Python</li><li>AWS</li><li>Bootstrap</li></ul>
+          <ul class="contact" aria-label="Contact"><li><a href="mailto:ravikancula@gmail.com">ravikancula@gmail.com</a></li><li><a href="tel:+14256149246">425-614-9246</a></li><li><a href="https://www.linkedin.com/in/ravikanculakunta/">LinkedIn</a></li><li><a href="https://github.com/rkiran16">GitHub</a></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" aria-labelledby="work-title">
+      <h2 id="work-title" class="reveal">Work samples</h2>
+
+      <article class="feature reveal">
+        <div class="shot"><img src="./src/Work/images/shopify-hydrogen.png" alt="" /></div>
+        <div class="info">
+          <h3 data-drift="14"><a href="https://hydrogen-zeta-one.vercel.app/">Hydrogen e-Commerce</a></h3>
+          <p>E-commerce platform built using Shopify and Hydrogen.</p>
+          <ul class="stack"><li>React</li><li>Shopify</li><li>Remix</li></ul>
+        </div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="shot"><img src="./src/Work/images/designsystem.png" alt="" /></div>
+        <div class="info">
+          <h3 data-drift="14"><a href="https://storybook-rcp9.vercel.app/?path=/story/introduction--page&amp;globals=selectedStylesheetID:global">Design System with Storybook</a></h3>
+          <p>A reusable component library that helps contributors build UIs faster, built with Atomic Design Methodology on Bootstrap styles.</p>
+          <ul class="stack"><li>JavaScript</li><li>Storybook</li></ul>
+        </div>
+      </article>
+
+      <ul class="more">
+        <li class="reveal"><h3 data-drift="22"><a href="https://exposure-eta.vercel.app">Exposure</a></h3><p>A responsive store for buying photos online. Serverless, built with React, AWS Lambda, and a mock Stripe payment service.</p></li>
+        <li class="reveal"><h3 data-drift="22"><a href="https://rkiran16.github.io/restaurant/">Curry Bowl</a></h3><p>Online food ordering with digital menus, so restaurant customers can place and pay for orders. Built with React.</p></li>
+        <li class="reveal"><h3 data-drift="22"><a href="https://3d-two-ruddy.vercel.app/">3D Planets with React Three Fiber</a></h3><p>3D models of planets, built with React Three Fiber.</p></li>
+        <li class="reveal"><h3 data-drift="22"><a href="https://rkiran16.github.io/britannica-countries/">Brittanica</a></h3><p>A responsive web application that displays information about countries. Built with JavaScript.</p></li>
+      </ul>
+
+      <div class="to-resume reveal">
+        <h2>See the full work history</h2>
+        <div class="actions"><a class="btn" href="#resume">Open Resume</a></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap resume" id="resume" data-view>
+    <h1>Resume</h1>
+    <div class="resume-grid">
+      <div>
+        <section class="reveal">
+          <h2>Career profile</h2>
+          <p>I am a Sr. Front-End Developer making meaningful contributions to teams of varying size and scope. I have proven experience at Cardinal Health and Sally Beauty in helping companies create and maintain a better code base for reusability. I drive projects forward as the development team leader, from concept to launch, while nurturing junior developers.</p>
+        </section>
+        <section>
+          <h2>Experience</h2>
+          <article class="job reveal"><h3>Sr. Front-End Developer</h3><p class="muted">IBM iX, San Francisco, 2017 to present</p><p>Building the React Native app for General Motors, which keeps users connected to and informed about their vehicle, from remote control to scheduling service.</p><p>For Sally Beauty, built functional UI components for a React Native app, with logic kept in custom hooks.</p><p>At Cardinal Health, worked as lead developer on a design system using Lit-Html, SCSS, and Storybook, and restructured applications into micro front-ends with Webpack Module Federation.</p></article>
+          <article class="job reveal"><h3>Front-End Developer</h3><p class="muted">Resource/Ammirati, Columbus, 2014 to 2017</p><p>Built responsive sites and microsites, and design systems based on Atomic Design, for clients such as Toys“R”Us, Barnes &amp; Noble, and RCI.</p></article>
+          <article class="job reveal"><h3>UI Developer</h3><p class="muted">ICC, Columbus, 2010 to 2014</p><p>Started as an Adobe Flex developer on SRA Flex Literacy, working on both the UI and the service layer, then moved to HTML, CSS, and JS.</p></article>
+        </section>
+      </div>
+      <aside aria-label="Credentials and contact">
+        <section class="reveal"><h2>Certifications</h2><ul class="certs">
+          <li><a href="https://www.credly.com/badges/d50bf339-f6b1-412d-9390-a1cb2aa5dba2"><img src="./src/Resume/aws-cloud-certificate.png" alt="" />AWS Cloud Practitioner</a></li>
+          <li><a href="https://www.credly.com/badges/939b7106-5cf8-46db-9c57-d968489c2aa8"><img src="./src/Resume/aws-developer-associate.png" alt="" />AWS Certified Developer – Associate</a></li>
+          <li><a href="https://www.credly.com/badges/9ff09a36-d459-4d4a-a64a-cf0fe0e8fd9b/public_url"><img src="./src/Resume/aws-certified-ai-practitioner-early-adopter.png" alt="" />AWS Certified AI Practitioner Early Adopter</a></li>
+          <li><a href="https://www.credly.com/badges/1b3cfd54-e0ce-4636-85d3-4fc5a35023b6"><img src="./src/Resume/headless-at-shopify-for-developers-verified-skill-b.png" alt="" />Headless at Shopify for Developers</a></li>
+        </ul></section>
+        <section class="reveal"><h2>Education</h2><ul>
+          <li>MS in Computer Science<br /><span class="muted">Stratford University, 2008 to 2010</span></li>
+          <li>BS in Computer Science<br /><span class="muted">Jawaharlal Nehru Technological University, 2004 to 2007</span></li>
+        </ul></section>
+        <section class="reveal"><h2>Tech stack</h2><ul class="stack"><li>React</li><li>React Native</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Sass</li><li>Node.js</li><li>Python</li><li>AWS</li><li>Bootstrap</li></ul></section>
+        <section class="reveal"><h2>Contact</h2><ul class="contact"><li><a href="mailto:ravikancula@gmail.com">ravikancula@gmail.com</a></li><li><a href="tel:+14256149246">425-614-9246</a></li><li><a href="https://www.linkedin.com/in/ravikanculakunta/">LinkedIn</a></li><li><a href="https://github.com/rkiran16">GitHub</a></li></ul></section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="switcher" role="group" aria-label="Prototype look switcher">
+  <button type="button" data-step="-1" aria-label="Previous look">←</button>
+  <span id="look" aria-live="polite"></span>
+  <button type="button" data-step="1" aria-label="Next look">→</button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const all = (s) => [...document.querySelectorAll(s)];
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+  // Titles slide in from the right and come to rest before mid-screen, so they are always readable.
+  function move() {
+    const v = root.dataset.variant, vh = innerHeight, off = calm.matches;
+    all("[data-hero]").forEach((el) => {
+      const x = off || v === "D" ? 0 : clamp(scrollY / vh, 0, 1) * el.dataset.hero * -9;
+      el.style.transform = x ? `translateX(${x}vw)` : "";
+    });
+    all("[data-drift]").forEach((el) => {
+      const inFeature = el.closest(".feature");
+      if (off || v === "D" || (v === "F" && inFeature)) { el.style.transform = ""; return; }
+      const r = el.parentElement.closest("li, article").getBoundingClientRect();
+      const p = clamp((r.top - vh * 0.45) / (vh * 0.55), 0, 1);
+      el.style.transform = `translateX(${p * el.dataset.drift}vw)`;
+    });
+    all(".shot").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const p = clamp((r.top + r.height) / (vh + r.height), 0, 1);
+      el.firstElementChild.style.transform = off ? "" : `translateY(${-10.7 * (1 - p)}%)`;
+    });
+  }
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; move(); }); } };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  calm.addEventListener("change", move);
+
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  all(".reveal").forEach((el) => seen.observe(el));
+
+  function showView(moveFocus) {
+    if (location.hash === "#main") return;
+    const id = location.hash === "#resume" ? "resume" : "overview";
+    all("[data-view]").forEach((el) => { el.hidden = el.id !== id; });
+    all(".bar nav a").forEach((a) => a.hash === `#${id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    scrollTo(0, 0);
+    if (moveFocus) document.getElementById("main").focus({ preventScroll: true });
+    move();
+  }
+  addEventListener("hashchange", () => showView(true));
+
+  function setVariant(v) {
+    root.dataset.variant = v;
+    const url = new URL(location.href);
+    url.searchParams.set("variant", v);
+    history.replaceState(null, "", url);
+    document.getElementById("look").textContent = `${v}: ${VARIANTS[v]}`;
+    move();
+  }
+  const step = (n) => {
+    const keys = Object.keys(VARIANTS);
+    setVariant(keys[(keys.indexOf(root.dataset.variant) + n + keys.length) % keys.length]);
+    scrollTo(0, 0);
+  };
+  all("[data-step]").forEach((b) => b.addEventListener("click", () => step(+b.dataset.step)));
+  addEventListener("keydown", (e) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  setVariant(readVariant());
+  showView(false);
+</script>
+</body>
+</html>
