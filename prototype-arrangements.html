@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE (THROWAWAY) — Wayfinder Ticket #9
+  Plan: Three structurally different arrangements of Ravi Kanculakunta's Portfolio,
+  switchable via ?variant=A|B|C and the floating bottom bar (← / → keys).
+  Neutral styling on purpose: this prototype tests ARRANGEMENT, not visual direction (#10).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype — Portfolio Arrangements (A / B / C)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f7f9;
+      --border: #d0d7de;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0f4c81;
+      --accent-hover: #0a365c;
+      --focus: #2563eb;
+      --radius: 8px;
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      padding-bottom: 84px; /* room for floating prototype switcher */
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+    a:hover { color: var(--accent-hover); }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 16px;
+      z-index: 2000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+
+    /* Shared primitives */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #ffffff; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e5e7eb; color: var(--text); }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      display: block;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .pill {
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .muted { color: var(--muted); }
+
+    .cert-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .cert-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .cert-item img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .exp-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .exp-item:last-child { border-bottom: none; }
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .exp-header h3 { margin: 0; font-size: 1.1rem; }
+    .exp-company { font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .exp-item p { margin: 0 0 10px; }
+    .exp-item p:last-child { margin-bottom: 0; }
+
+    /* ============================================================
+       VARIANT A: Single Scrolling Page
+       ============================================================ */
+    .va-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+    }
+    .va-header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .va-brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .va-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .va-nav a { text-decoration: none; font-weight: 500; font-size: 0.92rem; }
+    .va-main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 36px 24px;
+      display: grid;
+      gap: 56px;
+    }
+    .va-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: start;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .va-hero h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.2; }
+    .va-hero .role { font-size: 1.05rem; font-weight: 600; color: var(--muted); margin: 0 0 14px; }
+    .va-work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .va-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    .va-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .va-card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .va-card-body h3 { margin: 0; font-size: 1.05rem; }
+    .va-card-body p { margin: 0; font-size: 0.93rem; color: var(--muted); flex: 1; }
+    .va-two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* ============================================================
+       VARIANT B: Split-Pane (Sticky Left Rail + Scrolling Right)
+       ============================================================ */
+    .vb-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 48px;
+      padding: 36px 24px;
+      align-items: start;
+    }
+    .vb-rail {
+      position: sticky;
+      top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .vb-rail h1 { margin: 0; font-size: 1.65rem; line-height: 1.2; }
+    .vb-rail .role { margin: 4px 0 0; font-weight: 600; color: var(--muted); }
+    .vb-rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .vb-rail-nav a {
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .vb-rail-nav a:hover { background: #e5e7eb; }
+    .vb-content {
+      display: grid;
+      gap: 48px;
+      min-width: 0;
+    }
+    .vb-work-list {
+      display: grid;
+      gap: 16px;
+    }
+    .vb-work-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      align-items: start;
+    }
+    .vb-work-row img {
+      width: 160px;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .vb-work-row h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .vb-work-row p { margin: 0 0 10px; font-size: 0.93rem; color: var(--muted); }
+
+    /* ============================================================
+       VARIANT C: Focused Two-View Split (Overview | Resume)
+       ============================================================ */
+    .vc-header {
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+    .vc-header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .vc-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .vc-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .vc-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .vc-main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 36px 24px;
+    }
+    .vc-intro {
+      max-width: 72ch;
+      margin-bottom: 40px;
+    }
+    .vc-intro h1 { margin: 0 0 8px; font-size: 2.1rem; line-height: 1.2; }
+    .vc-featured-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .vc-compact-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .vc-compact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .vc-compact-row:last-child { border-bottom: none; }
+    .vc-resume-banner {
+      margin-top: 36px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .vc-resume-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* ============================================================
+       Floating Prototype Switcher (UI.md)
+       ============================================================ */
+    .proto-switcher {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      font-size: 0.9rem;
+    }
+    .proto-switcher button {
+      background: #374151;
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .proto-switcher button:hover { background: #4b5563; }
+    .proto-switcher .proto-label {
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+    .proto-switcher .proto-hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 860px) {
+      .va-hero, .va-work-grid, .va-two-col,
+      .vb-layout, .vb-work-row,
+      .vc-featured-grid, .vc-resume-grid {
+        grid-template-columns: 1fr;
+      }
+      .vb-rail { position: static; }
+      .vb-work-row img { width: 100%; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="app"></div>
+
+  <nav class="proto-switcher" aria-label="Prototype variant switcher">
+    <button type="button" id="proto-prev" aria-label="Previous arrangement">&#8592;</button>
+    <span class="proto-label" id="proto-label"></span>
+    <span class="proto-hint">(← / →)</span>
+    <button type="button" id="proto-next" aria-label="Next arrangement">&#8594;</button>
+  </nav>
+
+  <script>
+    const DATA = {
+      name: "Ravi Kanculakunta",
+      role: "Sr. Front-End Developer, IBM IX",
+      avatar: "./src/components/ProfileImage/avatar.jpg",
+      resumePdf: "https://raviresumebucket.s3.us-east-1.amazonaws.com/Ravi_kanculakunta_-Sr_Front_End_Developer.pdf",
+      introShort: "I build web and mobile interfaces that live on the internet. Started as an Adobe Flex developer before transitioning to HTML, JS, and CSS — currently a Sr. Front-End Developer at IBM IX.",
+      introLong: [
+        "Hello! My name is Ravi Kanculakunta. I like to build things that live on the internet. I started my career as an Adobe Flex Developer then transitioned into web development by learning HTML, JS & CSS.",
+        "Currently, I work as a Sr Front-End Developer at IBM IX making meaningful contributions to teams of varying size and scope. I'm passionate about learning and development with a desire to apply skills on a larger development team, eager to tackle more complex problems and continue to find ways to maximize user efficiency."
+      ],
+      careerProfile: "I am a Sr Front End Developer making meaningful contributions to teams of varying size and scope. I have proven experience at Cardinal Health and Sally Beauty in helping companies create and maintain better code bases for reusability. Capable of learning from Project Leads and architects while still nurturing Junior developers. Experience in driving projects forward as the development team leader, facilitating projects from concept to launch.",
+      skills: ["React", "React Native", "JavaScript", "HTML5", "CSS3", "Sass", "Node.js", "Python", "AWS", "Bootstrap"],
+      contact: [
+        { label: "ravikancula@gmail.com", href: "mailto:ravikancula@gmail.com" },
+        { label: "425-614-9246", href: "tel:4256149246" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/ravikanculakunta/" },
+        { label: "GitHub", href: "https://github.com/rkiran16" }
+      ],
+      workSamples: [
+        {
+          title: "Hydrogen e-Commerce",
+          image: "./src/Work/images/shopify-hydrogen.png",
+          url: "https://hydrogen-zeta-one.vercel.app/",
+          description: "E-Commerce Platform built using Shopify and Hydrogen.",
+          stack: ["React", "Shopify", "Remix"]
+        },
+        {
+          title: "Design System with Storybook",
+          image: "./src/Work/images/designsystem.png",
+          url: "https://storybook-rcp9.vercel.app/?path=/story/introduction--page&globals=selectedStylesheetID:global",
+          description: "Reusable component library built with Atomic Design Methodology by leveraging Bootstrap styles to help contributors build UIs faster.",
+          stack: ["JavaScript", "Storybook"]
+        },
+        {
+          title: "Exposure",
+          image: "./src/Work/images/exposure.png",
+          url: "https://exposure-eta.vercel.app",
+          description: "Responsive E-commerce application to buy photos online. Serverless app built using AWS Lambda and Mock Stripe payment service.",
+          stack: ["React", "Stripe", "AWS", "Sass"]
+        },
+        {
+          title: "Curry Bowl",
+          image: "./src/Work/images/currybowl.png",
+          url: "https://rkiran16.github.io/restaurant/",
+          description: "Online food ordering system using digital menus that allow customers to place and pay for orders in restaurants.",
+          stack: ["React"]
+        },
+        {
+          title: "3D Planets with React Three Fiber",
+          image: "./src/Work/images/planets.jpg",
+          url: "https://3d-two-ruddy.vercel.app/",
+          description: "Application displaying 3D models of planets built using React Three Fiber.",
+          stack: ["React", "React Three Fiber"]
+        },
+        {
+          title: "Brittanica",
+          image: "./src/Work/images/britannica.jpg",
+          url: "https://rkiran16.github.io/britannica-countries/",
+          description: "Responsive web application displaying countries information.",
+          stack: ["JavaScript"]
+        }
+      ],
+      experience: [
+        {
+          title: "Sr. Front-End Developer",
+          company: "IBM iX, San Francisco",
+          time: "2017 - Present",
+          paragraphs: [
+            "Transitioned to React development building dynamic UIs and reusable UI components across platforms.",
+            "Building React Native App for General Motors allowing users to stay connected and informed about their vehicle — from remote control to scheduling service — adhering to Clean Architecture.",
+            "For Sally Beauty, built functional React Native UI components with composable custom hooks.",
+            "At Cardinal Health, worked as Lead Developer building a design system using Lit-Html, SCSS, and Storybook, and restructuring applications with Micro Front-End architecture via Webpack Module Federation."
+          ]
+        },
+        {
+          title: "Front-End Developer",
+          company: "Resource/Ammirati, Columbus",
+          time: "2014 - 2017",
+          paragraphs: [
+            "Built Responsive Web Design and micro-sites with HTML, CSS, and JS, and built design systems using Atomic Design Methodology for clients including Toys\"R\"Us, Barnes & Noble, and RCI.",
+            "Collaborated with designers using Zeplin, Sketch, and Adobe XD to bring prototypes into production."
+          ]
+        },
+        {
+          title: "UI Developer",
+          company: "ICC, Columbus",
+          time: "2010 - 2014",
+          paragraphs: [
+            "Started as an Adobe Flex Developer on SRA FLEX Literacy (personalized reading instruction for grades 3+), working on both UI and service layer before moving to HTML, CSS, and JS."
+          ]
+        }
+      ],
+      certifications: [
+        {
+          title: "AWS Cloud Practitioner",
+          image: "./src/Resume/aws-cloud-certificate.png",
+          url: "https://www.credly.com/badges/d50bf339-f6b1-412d-9390-a1cb2aa5dba2"
+        },
+        {
+          title: "AWS Certified Developer - Associate",
+          image: "./src/Resume/aws-developer-associate.png",
+          url: "https://www.credly.com/badges/939b7106-5cf8-46db-9c57-d968489c2aa8"
+        },
+        {
+          title: "AWS Certified AI Practitioner Early Adopter",
+          image: "./src/Resume/aws-certified-ai-practitioner-early-adopter.png",
+          url: "https://www.credly.com/badges/9ff09a36-d459-4d4a-a64a-cf0fe0e8fd9b/public_url"
+        },
+        {
+          title: "Headless at Shopify for Developers",
+          image: "./src/Resume/headless-at-shopify-for-developers-verified-skill-b.png",
+          url: "https://www.credly.com/badges/1b3cfd54-e0ce-4636-85d3-4fc5a35023b6"
+        }
+      ],
+      education: [
+        { degree: "MS in Computer Science", school: "Stratford University", time: "2008 - 2010" },
+        { degree: "BS in Computer Science", school: "Jawaharlal Nehru Technological University", time: "2004 - 2007" }
+      ]
+    };
+
+    const VARIANTS = [
+      { key: "A", name: "Single Scrolling Page" },
+      { key: "B", name: "Split-Pane Sticky Rail" },
+      { key: "C", name: "Focused Two-View Split" }
+    ];
+
+    let variantCTab = "overview";
+
+    const renderPills = (items) =>
+      `<ul class="pill-list">${items.map(s => `<li class="pill">${s}</li>`).join("")}</ul>`;
+
+    const renderContact = () =>
+      `<ul class="contact-links">${DATA.contact.map(c =>
+        `<li><a href="${c.href}" target="_blank" rel="noreferrer">${c.label}</a></li>`
+      ).join("")}</ul>`;
+
+    const renderExperience = () => DATA.experience.map(e => `
+      <article class="exp-item">
+        <div class="exp-header">
+          <h3>${e.title}</h3>
+          <span class="muted">${e.time}</span>
+        </div>
+        <div class="exp-company">${e.company}</div>
+        ${e.paragraphs.map(p => `<p>${p}</p>`).join("")}
+      </article>
+    `).join("");
+
+    const renderCerts = () => `
+      <ul class="cert-list">
+        ${DATA.certifications.map(c => `
+          <li class="cert-item">
+            <img src="${c.image}" alt="${c.title} badge" />
+            <a href="${c.url}" target="_blank" rel="noreferrer">${c.title}</a>
+          </li>
+        `).join("")}
+      </ul>
+    `;
+
+    const renderEducation = () => DATA.education.map(ed => `
+      <div style="margin-bottom: 14px;">
+        <strong>${ed.degree}</strong><br />
+        <span class="muted">${ed.school} · ${ed.time}</span>
+      </div>
+    `).join("");
+
+    /* ---------------- VARIANT A ---------------- */
+    function renderVariantA() {
+      return `
+        <header class="va-header">
+          <div class="va-header-inner">
+            <a class="va-brand" href="#intro">${DATA.name}</a>
+            <nav class="va-nav" aria-label="Section navigation">
+              <a href="#work">Work samples</a>
+              <a href="#experience">Experience</a>
+              <a href="#credentials">Certifications &amp; Education</a>
+              <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download Resume PDF</a>
+            </nav>
+          </div>
+        </header>
+
+        <main id="main-content" class="va-main">
+          <section id="intro" class="va-hero" aria-label="Introduction">
+            <img class="avatar" src="${DATA.avatar}" alt="${DATA.name}" />
+            <div>
+              <h1>${DATA.name}</h1>
+              <p class="role">${DATA.role}</p>
+              ${DATA.introLong.map(p => `<p>${p}</p>`).join("")}
+              <div style="margin: 16px 0;">${renderPills(DATA.skills)}</div>
+              ${renderContact()}
+            </div>
+          </section>
+
+          <section id="work" aria-labelledby="va-work-h">
+            <h2 id="va-work-h" class="section-title">Work samples</h2>
+            <div class="va-work-grid">
+              ${DATA.workSamples.map(w => `
+                <article class="va-card">
+                  <img src="${w.image}" alt="${w.title} preview" />
+                  <div class="va-card-body">
+                    <h3><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></h3>
+                    <p>${w.description}</p>
+                    ${renderPills(w.stack)}
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+
+          <section id="experience" aria-labelledby="va-exp-h">
+            <h2 id="va-exp-h" class="section-title">Experience</h2>
+            ${renderExperience()}
+          </section>
+
+          <section id="credentials" class="va-two-col" aria-label="Certifications and Education">
+            <div>
+              <h2 class="section-title">Certifications</h2>
+              ${renderCerts()}
+            </div>
+            <div>
+              <h2 class="section-title">Education</h2>
+              ${renderEducation()}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    /* ---------------- VARIANT B ---------------- */
+    function renderVariantB() {
+      return `
+        <div class="vb-layout">
+          <aside class="vb-rail" aria-label="Profile and navigation">
+            <div style="display:flex; gap:14px; align-items:center;">
+              <img class="avatar" style="width:72px;height:72px;" src="${DATA.avatar}" alt="${DATA.name}" />
+              <div>
+                <h1>${DATA.name}</h1>
+                <p class="role">${DATA.role}</p>
+              </div>
+            </div>
+            <p style="margin:0; font-size:0.94rem;">${DATA.introShort}</p>
+            <a class="btn btn-primary" style="justify-content:center;" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download Resume PDF</a>
+            <nav class="vb-rail-nav" aria-label="Section navigation">
+              <a href="#vb-work">Work samples (6)</a>
+              <a href="#vb-exp">Experience</a>
+              <a href="#vb-certs">Certifications</a>
+              <a href="#vb-edu">Education &amp; Stack</a>
+            </nav>
+            <div>
+              <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin-bottom:8px;">Contact</div>
+              ${renderContact()}
+            </div>
+          </aside>
+
+          <main id="main-content" class="vb-content">
+            <section id="vb-work" aria-labelledby="vb-work-h">
+              <h2 id="vb-work-h" class="section-title">Work samples</h2>
+              <div class="vb-work-list">
+                ${DATA.workSamples.map(w => `
+                  <article class="vb-work-row">
+                    <img src="${w.image}" alt="${w.title} preview" />
+                    <div>
+                      <h3><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></h3>
+                      <p>${w.description}</p>
+                      ${renderPills(w.stack)}
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+
+            <section id="vb-exp" aria-labelledby="vb-exp-h">
+              <h2 id="vb-exp-h" class="section-title">Experience</h2>
+              ${renderExperience()}
+            </section>
+
+            <section id="vb-certs" aria-labelledby="vb-certs-h">
+              <h2 id="vb-certs-h" class="section-title">Certifications</h2>
+              ${renderCerts()}
+            </section>
+
+            <section id="vb-edu" aria-labelledby="vb-edu-h">
+              <h2 id="vb-edu-h" class="section-title">Education &amp; Tech Stack</h2>
+              ${renderEducation()}
+              <div style="margin-top:16px;">${renderPills(DATA.skills)}</div>
+            </section>
+          </main>
+        </div>
+      `;
+    }
+
+    /* ---------------- VARIANT C ---------------- */
+    function renderVariantC() {
+      const featured = DATA.workSamples.slice(0, 2);
+      const rest = DATA.workSamples.slice(2);
+
+      const overviewPanel = `
+        <section class="vc-intro" aria-label="Introduction">
+          <div style="display:flex; gap:20px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+            <img class="avatar" style="width:80px;height:80px;" src="${DATA.avatar}" alt="${DATA.name}" />
+            <div>
+              <h1>${DATA.name}</h1>
+              <div class="muted" style="font-weight:600;">${DATA.role}</div>
+            </div>
+          </div>
+          <p>${DATA.introShort}</p>
+          <div style="margin:14px 0 18px;">${renderPills(DATA.skills)}</div>
+          ${renderContact()}
+        </section>
+
+        <section aria-labelledby="vc-work-h">
+          <h2 id="vc-work-h" class="section-title">Work samples</h2>
+          <div class="vc-featured-grid">
+            ${featured.map(w => `
+              <article class="va-card">
+                <img src="${w.image}" alt="${w.title} preview" />
+                <div class="va-card-body">
+                  <h3><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></h3>
+                  <p>${w.description}</p>
+                  ${renderPills(w.stack)}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+
+          <div class="vc-compact-list">
+            ${rest.map(w => `
+              <div class="vc-compact-row">
+                <div>
+                  <strong><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></strong>
+                  <div class="muted" style="font-size:0.9rem;">${w.description}</div>
+                </div>
+                ${renderPills(w.stack)}
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <div class="vc-resume-banner">
+          <div>
+            <strong>Looking for full employment history, certifications, and education?</strong>
+            <div class="muted" style="font-size:0.92rem;">Switch to the dedicated Resume view or grab the PDF directly.</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="vc-go-resume">Open Resume view →</button>
+            <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download PDF</a>
+          </div>
+        </div>
+      `;
+
+      const resumePanel = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+          <div>
+            <h1 style="margin:0; font-size:1.9rem;">Resume — ${DATA.name}</h1>
+            <div class="muted">${DATA.role}</div>
+          </div>
+          <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download Resume PDF</a>
+        </div>
+
+        <div class="vc-resume-grid">
+          <div>
+            <section style="margin-bottom:32px;">
+              <h2 class="section-title">Career Profile</h2>
+              <p>${DATA.careerProfile}</p>
+            </section>
+            <section>
+              <h2 class="section-title">Experience</h2>
+              ${renderExperience()}
+            </section>
+          </div>
+
+          <aside style="display:grid; gap:28px;">
+            <section>
+              <h2 class="section-title">Certifications</h2>
+              ${renderCerts()}
+            </section>
+            <section>
+              <h2 class="section-title">Education</h2>
+              ${renderEducation()}
+            </section>
+            <section>
+              <h2 class="section-title">Tech Stack</h2>
+              ${renderPills(DATA.skills)}
+            </section>
+            <section>
+              <h2 class="section-title">Contact</h2>
+              ${renderContact()}
+            </section>
+          </aside>
+        </div>
+      `;
+
+      return `
+        <header class="vc-header">
+          <div class="vc-header-inner">
+            <strong style="font-size:1.05rem;">${DATA.name}</strong>
+            <div class="vc-tabs" role="tablist" aria-label="Portfolio views">
+              <button type="button" role="tab" class="vc-tab" data-tab="overview" aria-selected="${variantCTab === 'overview'}">Overview &amp; Work samples</button>
+              <button type="button" role="tab" class="vc-tab" data-tab="resume" aria-selected="${variantCTab === 'resume'}">Resume</button>
+            </div>
+            <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Resume PDF</a>
+          </div>
+        </header>
+
+        <main id="main-content" class="vc-main" role="tabpanel">
+          ${variantCTab === "overview" ? overviewPanel : resumePanel}
+        </main>
+      `;
+    }
+
+    function getCurrentVariant() {
+      const params = new URLSearchParams(window.location.search);
+      const v = (params.get("variant") || "A").toUpperCase();
+      return VARIANTS.some(x => x.key === v) ? v : "A";
+    }
+
+    function setVariant(key) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", key);
+      window.history.replaceState({}, "", url);
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function cycleVariant(delta) {
+      const current = getCurrentVariant();
+      const idx = VARIANTS.findIndex(v => v.key === current);
+      const next = VARIANTS[(idx + delta + VARIANTS.length) % VARIANTS.length];
+      setVariant(next.key);
+    }
+
+    function render() {
+      const key = getCurrentVariant();
+      const meta = VARIANTS.find(v => v.key === key);
+      const app = document.getElementById("app");
+
+      if (key === "A") app.innerHTML = renderVariantA();
+      else if (key === "B") app.innerHTML = renderVariantB();
+      else app.innerHTML = renderVariantC();
+
+      document.getElementById("proto-label").textContent = `${meta.key} · ${meta.name}`;
+
+      // Wire Variant C tab buttons if present
+      document.querySelectorAll(".vc-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          variantCTab = btn.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      });
+      const goResume = document.getElementById("vc-go-resume");
+      if (goResume) {
+        goResume.addEventListener("click", () => {
+          variantCTab = "resume";
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      }
+    }
+
+    document.getElementById("proto-prev").addEventListener("click", () => cycleVariant(-1));
+    document.getElementById("proto-next").addEventListener("click", () => cycleVariant(1));
+
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
+      if (e.key === "ArrowLeft") cycleVariant(-1);
+      if (e.key === "ArrowRight") cycleVariant(1);
+    });
+
+    render();
+  </script>
+</body>
+</html>
