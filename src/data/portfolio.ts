@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
 import avatarImg from '../assets/avatar.jpg';
+import agentLabImg from '../assets/work/agentlab.png';
 import shopifyImg from '../assets/work/shopify-hydrogen.png';
 import designSystemImg from '../assets/work/designsystem.png';
 import exposureImg from '../assets/work/exposure.png';
@@ -88,6 +89,9 @@ export const portfolio: PortfolioRecord = {
     'Python',
     'AWS',
     'Bootstrap',
+    'TypeScript',
+    'Next.js',
+    'AI Agents (LLMs)',
   ],
   contact: [
     { label: 'ravikancula@gmail.com', href: 'mailto:ravikancula@gmail.com' },
@@ -104,6 +108,16 @@ export const portfolio: PortfolioRecord = {
     },
   ],
   workSamples: [
+    {
+      id: 'agentlab-ai-pr-review',
+      title: 'AgentLab — AI PR Review Agent',
+      description:
+        'Agentic AI code review: paste a GitHub PR to get severity-ranked findings with suggested fixes, streamed live with a full model trace — tokens, latency, and cost per step.',
+      url: 'https://ai-agents-lab-jet.vercel.app/',
+      stack: ['TypeScript', 'Next.js', 'Claude API', 'AI Agents'],
+      image: agentLabImg,
+      featured: true,
+    },
     {
       id: 'hydrogen-ecommerce',
       title: 'Hydrogen e-Commerce',
