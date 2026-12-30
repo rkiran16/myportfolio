@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE (THROWAWAY) — Wayfinder Ticket #10
+  Plan: Three radically different visual directions + scrolling animation styles
+  on the chosen Variant C (Focused Two-View Split) arrangement,
+  switchable via ?variant=A|B|C and the floating bottom bar (← / → keys).
+  Content stays readable without JavaScript; respects prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype — Visual Direction &amp; Scroll Motion (A / B / C)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      line-height: 1.6;
+      padding-bottom: 88px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #09090b;
+      color: #ffffff;
+      padding: 10px 16px;
+      z-index: 2000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+
+    /* ============================================================
+       THEME TOKENS BY VARIANT
+       ============================================================ */
+
+    /* Variant A: Warm Editorial */
+    body[data-variant="A"] {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f2ede4;
+      --border: #dfd6c7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #9a3412;
+      --accent-hover: #7c2d12;
+      --accent-fg: #ffffff;
+      --focus: #9a3412;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --shadow-hover: 0 12px 28px rgba(28, 25, 23, 0.10);
+    }
+
+    /* Variant B: Crisp Technical Dark */
+    body[data-variant="B"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-fg: #082f49;
+      --focus: #38bdf8;
+      --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 14px 36px rgba(56, 189, 248, 0.14);
+    }
+
+    /* Variant C: Bold Swiss / High-Contrast Minimal */
+    body[data-variant="C"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f4f4f5;
+      --border: #18181b;
+      --text: #09090b;
+      --muted: #52525b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-fg: #ffffff;
+      --focus: #1d4ed8;
+      --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 2px;
+      --shadow: none;
+      --shadow-hover: 4px 4px 0 #09090b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+    a:hover { color: var(--accent-hover); }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 1200;
+      transition: width 0.08s linear;
+    }
+
+    /* Header (Variant C arrangement: Name | Overview / Resume tabs | Resume PDF) */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: calc(var(--radius) - 2px);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: var(--font-body);
+    }
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    body[data-variant="C"] .tab[aria-selected="true"] {
+      background: #09090b;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: var(--accent-fg);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    /* Main container */
+    .main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 44px 24px 32px;
+    }
+
+    /* Intro */
+    .intro {
+      max-width: 74ch;
+      margin-bottom: 52px;
+    }
+    .intro-top {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+    body[data-variant="C"] .avatar {
+      border-radius: 2px;
+    }
+    .intro h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      line-height: 1.12;
+    }
+    .role {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    body[data-variant="B"] .role {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    body[data-variant="B"] .pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    body[data-variant="C"] .pill {
+      border-radius: 2px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      margin: 0 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    body[data-variant="C"] .section-title {
+      text-transform: uppercase;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      border-bottom-width: 2px;
+    }
+
+    .muted { color: var(--muted); }
+
+    /* Work samples: 2 featured cards + 4 compact rows */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    body[data-variant="B"] .card:hover {
+      border-color: var(--accent);
+    }
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .card-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-body h3 { margin: 0; font-size: 1.12rem; }
+    .card-body p { margin: 0; font-size: 0.94rem; color: var(--muted); flex: 1; }
+
+    .compact-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .compact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      transition: background-color 0.18s ease;
+    }
+    .compact-row:last-child { border-bottom: none; }
+    .compact-row:hover { background: var(--surface-alt); }
+
+    .resume-banner {
+      margin-top: 40px;
+      padding: 24px 26px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Resume view */
+    .resume-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 40px;
+      align-items: start;
+    }
+    .exp-item {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .exp-item:last-child { border-bottom: none; }
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .exp-header h3 { margin: 0; font-size: 1.12rem; }
+    .exp-company { font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+    .exp-item p { margin: 0 0 10px; }
+    .exp-item p:last-child { margin-bottom: 0; }
+
+    .cert-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .cert-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .cert-item img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       SCROLL ANIMATIONS (Progressive enhancement: only hidden when
+       JS adds .js-motion, and disabled for prefers-reduced-motion)
+       ============================================================ */
+    .js-motion [data-reveal] {
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Variant A motion: Calm editorial upward settle */
+    body[data-variant="A"].js-motion [data-reveal] {
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body[data-variant="A"].js-motion [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Variant B motion: Kinetic glide + scale + subtle blur-to-sharp */
+    body[data-variant="B"].js-motion [data-reveal] {
+      transform: translateY(28px) scale(0.97);
+      filter: blur(4px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body[data-variant="B"].js-motion [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Variant C motion: Snappy Swiss slide-in from left */
+    body[data-variant="C"].js-motion [data-reveal] {
+      transform: translateX(-22px);
+      transition: opacity 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    body[data-variant="C"].js-motion [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js-motion [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+      }
+      .card, .btn, .scroll-progress { transition: none !important; }
+    }
+
+    /* ============================================================
+       Floating Prototype Switcher (UI.md)
+       ============================================================ */
+    .proto-switcher {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border: 1px solid #374151;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.9rem;
+    }
+    .proto-switcher button {
+      background: #374151;
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .proto-switcher button:hover { background: #4b5563; }
+    .proto-label { font-weight: 600; white-space: nowrap; }
+    .proto-hint { font-size: 0.75rem; color: #9ca3af; }
+
+    @media (max-width: 860px) {
+      .featured-grid, .resume-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-variant="A">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="app"></div>
+
+  <nav class="proto-switcher" aria-label="Visual direction switcher">
+    <button type="button" id="proto-prev" aria-label="Previous visual direction">&#8592;</button>
+    <span class="proto-label" id="proto-label"></span>
+    <span class="proto-hint">(← / →)</span>
+    <button type="button" id="proto-next" aria-label="Next visual direction">&#8594;</button>
+  </nav>
+
+  <script>
+    document.body.classList.add("js-motion");
+
+    const DATA = {
+      name: "Ravi Kanculakunta",
+      role: "Sr. Front-End Developer, IBM IX",
+      avatar: "./src/components/ProfileImage/avatar.jpg",
+      resumePdf: "https://raviresumebucket.s3.us-east-1.amazonaws.com/Ravi_kanculakunta_-Sr_Front_End_Developer.pdf",
+      introShort: "I build web and mobile interfaces that live on the internet. Started as an Adobe Flex developer before transitioning to HTML, JS, and CSS — currently a Sr. Front-End Developer at IBM IX.",
+      careerProfile: "I am a Sr Front End Developer making meaningful contributions to teams of varying size and scope. I have proven experience at Cardinal Health and Sally Beauty in helping companies create and maintain better code bases for reusability. Capable of learning from Project Leads and architects while still nurturing Junior developers. Experience in driving projects forward as the development team leader, facilitating projects from concept to launch.",
+      skills: ["React", "React Native", "JavaScript", "HTML5", "CSS3", "Sass", "Node.js", "Python", "AWS", "Bootstrap"],
+      contact: [
+        { label: "ravikancula@gmail.com", href: "mailto:ravikancula@gmail.com" },
+        { label: "425-614-9246", href: "tel:4256149246" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/ravikanculakunta/" },
+        { label: "GitHub", href: "https://github.com/rkiran16" }
+      ],
+      workSamples: [
+        {
+          title: "Hydrogen e-Commerce",
+          image: "./src/Work/images/shopify-hydrogen.png",
+          url: "https://hydrogen-zeta-one.vercel.app/",
+          description: "E-Commerce Platform built using Shopify and Hydrogen.",
+          stack: ["React", "Shopify", "Remix"]
+        },
+        {
+          title: "Design System with Storybook",
+          image: "./src/Work/images/designsystem.png",
+          url: "https://storybook-rcp9.vercel.app/?path=/story/introduction--page&globals=selectedStylesheetID:global",
+          description: "Reusable component library built with Atomic Design Methodology by leveraging Bootstrap styles to help contributors build UIs faster.",
+          stack: ["JavaScript", "Storybook"]
+        },
+        {
+          title: "Exposure",
+          image: "./src/Work/images/exposure.png",
+          url: "https://exposure-eta.vercel.app",
+          description: "Responsive E-commerce application to buy photos online. Serverless app built using AWS Lambda and Mock Stripe payment service.",
+          stack: ["React", "Stripe", "AWS", "Sass"]
+        },
+        {
+          title: "Curry Bowl",
+          image: "./src/Work/images/currybowl.png",
+          url: "https://rkiran16.github.io/restaurant/",
+          description: "Online food ordering system using digital menus that allow customers to place and pay for orders in restaurants.",
+          stack: ["React"]
+        },
+        {
+          title: "3D Planets with React Three Fiber",
+          image: "./src/Work/images/planets.jpg",
+          url: "https://3d-two-ruddy.vercel.app/",
+          description: "Application displaying 3D models of planets built using React Three Fiber.",
+          stack: ["React", "React Three Fiber"]
+        },
+        {
+          title: "Brittanica",
+          image: "./src/Work/images/britannica.jpg",
+          url: "https://rkiran16.github.io/britannica-countries/",
+          description: "Responsive web application displaying countries information.",
+          stack: ["JavaScript"]
+        }
+      ],
+      experience: [
+        {
+          title: "Sr. Front-End Developer",
+          company: "IBM iX, San Francisco",
+          time: "2017 - Present",
+          paragraphs: [
+            "Transitioned to React development building dynamic UIs and reusable UI components across platforms.",
+            "Building React Native App for General Motors allowing users to stay connected and informed about their vehicle — from remote control to scheduling service — adhering to Clean Architecture.",
+            "For Sally Beauty, built functional React Native UI components with composable custom hooks.",
+            "At Cardinal Health, worked as Lead Developer building a design system using Lit-Html, SCSS, and Storybook, and restructuring applications with Micro Front-End architecture via Webpack Module Federation."
+          ]
+        },
+        {
+          title: "Front-End Developer",
+          company: "Resource/Ammirati, Columbus",
+          time: "2014 - 2017",
+          paragraphs: [
+            "Built Responsive Web Design and micro-sites with HTML, CSS, and JS, and built design systems using Atomic Design Methodology for clients including Toys\"R\"Us, Barnes & Noble, and RCI.",
+            "Collaborated with designers using Zeplin, Sketch, and Adobe XD to bring prototypes into production."
+          ]
+        },
+        {
+          title: "UI Developer",
+          company: "ICC, Columbus",
+          time: "2010 - 2014",
+          paragraphs: [
+            "Started as an Adobe Flex Developer on SRA FLEX Literacy (personalized reading instruction for grades 3+), working on both UI and service layer before moving to HTML, CSS, and JS."
+          ]
+        }
+      ],
+      certifications: [
+        { title: "AWS Cloud Practitioner", image: "./src/Resume/aws-cloud-certificate.png", url: "https://www.credly.com/badges/d50bf339-f6b1-412d-9390-a1cb2aa5dba2" },
+        { title: "AWS Certified Developer - Associate", image: "./src/Resume/aws-developer-associate.png", url: "https://www.credly.com/badges/939b7106-5cf8-46db-9c57-d968489c2aa8" },
+        { title: "AWS Certified AI Practitioner Early Adopter", image: "./src/Resume/aws-certified-ai-practitioner-early-adopter.png", url: "https://www.credly.com/badges/9ff09a36-d459-4d4a-a64a-cf0fe0e8fd9b/public_url" },
+        { title: "Headless at Shopify for Developers", image: "./src/Resume/headless-at-shopify-for-developers-verified-skill-b.png", url: "https://www.credly.com/badges/1b3cfd54-e0ce-4636-85d3-4fc5a35023b6" }
+      ],
+      education: [
+        { degree: "MS in Computer Science", school: "Stratford University", time: "2008 - 2010" },
+        { degree: "BS in Computer Science", school: "Jawaharlal Nehru Technological University", time: "2004 - 2007" }
+      ]
+    };
+
+    const VARIANTS = [
+      { key: "A", name: "Warm Editorial · Calm Reveal" },
+      { key: "B", name: "Crisp Technical Dark · Kinetic" },
+      { key: "C", name: "Bold Swiss Minimal · Snappy Slide" }
+    ];
+
+    let activeTab = "overview";
+    let observer = null;
+
+    const renderPills = (items) =>
+      `<ul class="pill-list">${items.map(s => `<li class="pill">${s}</li>`).join("")}</ul>`;
+
+    const renderContact = () =>
+      `<ul class="contact-links">${DATA.contact.map(c =>
+        `<li><a href="${c.href}" target="_blank" rel="noreferrer">${c.label}</a></li>`
+      ).join("")}</ul>`;
+
+    function renderOverview() {
+      const featured = DATA.workSamples.slice(0, 2);
+      const rest = DATA.workSamples.slice(2);
+      return `
+        <section class="intro" data-reveal>
+          <div class="intro-top">
+            <img class="avatar" src="${DATA.avatar}" alt="${DATA.name}" />
+            <div>
+              <h1>${DATA.name}</h1>
+              <div class="role">${DATA.role}</div>
+            </div>
+          </div>
+          <p>${DATA.introShort}</p>
+          <div style="margin:16px 0 20px;">${renderPills(DATA.skills)}</div>
+          ${renderContact()}
+        </section>
+
+        <section aria-labelledby="work-h">
+          <h2 id="work-h" class="section-title" data-reveal>Work samples</h2>
+          <div class="featured-grid">
+            ${featured.map((w, i) => `
+              <article class="card" data-reveal style="transition-delay:${i * 90}ms">
+                <img src="${w.image}" alt="${w.title} preview" />
+                <div class="card-body">
+                  <h3><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></h3>
+                  <p>${w.description}</p>
+                  ${renderPills(w.stack)}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+
+          <div class="compact-list">
+            ${rest.map((w, i) => `
+              <div class="compact-row" data-reveal style="transition-delay:${i * 70}ms">
+                <div>
+                  <strong><a href="${w.url}" target="_blank" rel="noreferrer">${w.title}</a></strong>
+                  <div class="muted" style="font-size:0.9rem;">${w.description}</div>
+                </div>
+                ${renderPills(w.stack)}
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <div class="resume-banner" data-reveal>
+          <div>
+            <strong>Looking for full employment history, certifications, and education?</strong>
+            <div class="muted" style="font-size:0.92rem;">Switch to the dedicated Resume view or grab the PDF directly.</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="go-resume">Open Resume view →</button>
+            <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download PDF</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResume() {
+      return `
+        <div data-reveal style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:28px;">
+          <div>
+            <h1 style="margin:0; font-size:2rem;">Resume — ${DATA.name}</h1>
+            <div class="role">${DATA.role}</div>
+          </div>
+          <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Download Resume PDF</a>
+        </div>
+
+        <div class="resume-grid">
+          <div>
+            <section data-reveal style="margin-bottom:36px;">
+              <h2 class="section-title">Career Profile</h2>
+              <p>${DATA.careerProfile}</p>
+            </section>
+            <section>
+              <h2 class="section-title" data-reveal>Experience</h2>
+              ${DATA.experience.map((e, i) => `
+                <article class="exp-item" data-reveal style="transition-delay:${i * 80}ms">
+                  <div class="exp-header">
+                    <h3>${e.title}</h3>
+                    <span class="muted">${e.time}</span>
+                  </div>
+                  <div class="exp-company">${e.company}</div>
+                  ${e.paragraphs.map(p => `<p>${p}</p>`).join("")}
+                </article>
+              `).join("")}
+            </section>
+          </div>
+
+          <aside style="display:grid; gap:28px;">
+            <section data-reveal>
+              <h2 class="section-title">Certifications</h2>
+              <ul class="cert-list">
+                ${DATA.certifications.map(c => `
+                  <li class="cert-item">
+                    <img src="${c.image}" alt="${c.title} badge" />
+                    <a href="${c.url}" target="_blank" rel="noreferrer">${c.title}</a>
+                  </li>
+                `).join("")}
+              </ul>
+            </section>
+            <section data-reveal>
+              <h2 class="section-title">Education</h2>
+              ${DATA.education.map(ed => `
+                <div style="margin-bottom:14px;">
+                  <strong>${ed.degree}</strong><br />
+                  <span class="muted">${ed.school} · ${ed.time}</span>
+                </div>
+              `).join("")}
+            </section>
+            <section data-reveal>
+              <h2 class="section-title">Tech Stack</h2>
+              ${renderPills(DATA.skills)}
+            </section>
+            <section data-reveal>
+              <h2 class="section-title">Contact</h2>
+              ${renderContact()}
+            </section>
+          </aside>
+        </div>
+      `;
+    }
+
+    function getVariant() {
+      const p = new URLSearchParams(window.location.search);
+      const v = (p.get("variant") || "A").toUpperCase();
+      return VARIANTS.some(x => x.key === v) ? v : "A";
+    }
+
+    function setVariant(key) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", key);
+      window.history.replaceState({}, "", url);
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function cycleVariant(delta) {
+      const cur = getVariant();
+      const idx = VARIANTS.findIndex(v => v.key === cur);
+      setVariant(VARIANTS[(idx + delta + VARIANTS.length) % VARIANTS.length].key);
+    }
+
+    function setupScrollReveal() {
+      if (observer) observer.disconnect();
+      const els = document.querySelectorAll("[data-reveal]");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+      els.forEach(el => observer.observe(el));
+    }
+
+    function updateProgress() {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      document.getElementById("scroll-progress").style.width = pct + "%";
+    }
+
+    function render() {
+      const key = getVariant();
+      const meta = VARIANTS.find(v => v.key === key);
+      document.body.setAttribute("data-variant", key);
+      document.getElementById("proto-label").textContent = `${meta.key} · ${meta.name}`;
+
+      document.getElementById("app").innerHTML = `
+        <header class="site-header">
+          <div class="header-inner">
+            <span class="brand">${DATA.name}</span>
+            <div class="tabs" role="tablist" aria-label="Portfolio views">
+              <button type="button" role="tab" class="tab" data-tab="overview" aria-selected="${activeTab === 'overview'}">Overview &amp; Work samples</button>
+              <button type="button" role="tab" class="tab" data-tab="resume" aria-selected="${activeTab === 'resume'}">Resume</button>
+            </div>
+            <a class="btn btn-primary" href="${DATA.resumePdf}" target="_blank" rel="noreferrer">Resume PDF</a>
+          </div>
+        </header>
+        <main id="main-content" class="main" role="tabpanel">
+          ${activeTab === "overview" ? renderOverview() : renderResume()}
+        </main>
+      `;
+
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      });
+
+      const goResume = document.getElementById("go-resume");
+      if (goResume) {
+        goResume.addEventListener("click", () => {
+          activeTab = "resume";
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      }
+
+      setupScrollReveal();
+      updateProgress();
+    }
+
+    document.getElementById("proto-prev").addEventListener("click", () => cycleVariant(-1));
+    document.getElementById("proto-next").addEventListener("click", () => cycleVariant(1));
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
+      if (e.key === "ArrowLeft") cycleVariant(-1);
+      if (e.key === "ArrowRight") cycleVariant(1);
+    });
+
+    render();
+  </script>
+</body>
+</html>
