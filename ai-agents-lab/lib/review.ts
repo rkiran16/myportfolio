@@ -17,11 +17,13 @@ import {
  */
 
 export const FAST_MODEL = process.env.ANTHROPIC_MODEL_FAST ?? "claude-haiku-4-5";
-export const SMART_MODEL = process.env.ANTHROPIC_MODEL_SMART ?? "claude-sonnet-4-5";
+// claude-sonnet-4-5 was retired 2026-11-30; Sonnet 5.6 is the current smart model.
+export const SMART_MODEL = process.env.ANTHROPIC_MODEL_SMART ?? "claude-sonnet-5-6";
 
 /** USD per million tokens (approximate list prices, used for estimates). */
 function priceFor(model: string): { input: number; output: number } {
   if (model.includes("haiku")) return { input: 1, output: 5 };
+  if (model.includes("sonnet-5")) return { input: 2, output: 10 };
   return { input: 3, output: 15 };
 }
 
@@ -55,12 +57,23 @@ export async function callModel(
   maxTokens = 2048,
 ): Promise<CallResult> {
   const started = Date.now();
-  const res = await getClient().messages.create({
-    model,
-    max_tokens: maxTokens,
-    system,
-    messages: [{ role: "user", content: user }],
-  });
+  let res: Awaited<ReturnType<Anthropic["messages"]["create"]>>;
+  try {
+    res = await getClient().messages.create({
+      model,
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: "user", content: user }],
+    });
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status === 404) {
+      throw new Error(
+        `Model "${model}" is unavailable (it may have been retired). Update the ANTHROPIC_MODEL_FAST / ANTHROPIC_MODEL_SMART env vars or the defaults in lib/review.ts.`,
+      );
+    }
+    throw err;
+  }
   const latencyMs = Date.now() - started;
   const text = res.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
