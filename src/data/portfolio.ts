@@ -77,7 +77,7 @@ export const portfolio: PortfolioRecord = {
     'I work as a Senior Full Stack Engineer at General Motors, specializing in AI-augmented engineering — using LLMs and modern AI tooling to design, build, and ship faster and better. I started my career as an Adobe Flex developer, then moved into web development with HTML, JS, and CSS.',
   avatar: avatarImg,
   resumePdfUrl:
-    'https://raviresumebucket.s3.us-east-1.amazonaws.com/Ravi_kanculakunta_-Sr_Front_End_Developer.pdf',
+    '/Ravi_Kanculakunta_Resume.pdf',
   skills: [
     'React',
     'React Native',
@@ -95,7 +95,6 @@ export const portfolio: PortfolioRecord = {
   ],
   contact: [
     { label: 'ravikancula@gmail.com', href: 'mailto:ravikancula@gmail.com' },
-    { label: '425-614-9246', href: 'tel:+14256149246' },
     {
       label: 'LinkedIn',
       href: 'https://www.linkedin.com/in/ravikanculakunta/',
