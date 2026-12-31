@@ -1,5 +1,4 @@
-const clamp = (n: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, n));
+const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 
 export function initScrollMotion(): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

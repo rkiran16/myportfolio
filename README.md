@@ -17,13 +17,13 @@ Then open the local URL Astro prints (usually http://localhost:4321).
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the Astro dev server |
-| `npm run build` | Build the static site into `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run check` | Type-check with `astro check` |
-| `npm test` | Run the Playwright test suite (includes axe accessibility checks) |
+| Script            | What it does                                                      |
+| ----------------- | ----------------------------------------------------------------- |
+| `npm run dev`     | Start the Astro dev server                                        |
+| `npm run build`   | Build the static site into `dist/`                                |
+| `npm run preview` | Preview the production build locally                              |
+| `npm run check`   | Type-check with `astro check`                                     |
+| `npm test`        | Run the Playwright test suite (includes axe accessibility checks) |
 
 ## Project structure
 

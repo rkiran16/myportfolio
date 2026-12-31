@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --bg: #072123;
@@ -8,7 +8,7 @@
   --muted: #ccffe3;
   --accent: #1de8b1;
   --on-accent: #072123;
-  --font-sans: "Familjen Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: 'Familjen Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 @layer base {

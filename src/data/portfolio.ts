@@ -184,9 +184,7 @@ export const portfolio: PortfolioRecord = {
       title: 'Senior Full Stack Engineer',
       organization: 'General Motors',
       period: '2025 to present',
-      paragraphs: [
-        'Started at General Motors after my last day at IBM iX on September 30, 2025.',
-      ],
+      paragraphs: ['Started at General Motors after my last day at IBM iX on September 30, 2025.'],
     },
     {
       title: 'Sr. Front-End Developer',
