@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Rebuilt Portfolio (built static site)', () => {
-  test('renders corrected record with all seven Work samples and no deleted facts', async ({
+  test('renders corrected record with all four Work samples and no deleted facts', async ({
     page,
   }) => {
     await page.goto('/');
@@ -16,19 +16,13 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Ravi');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Kanculakunta');
-    await expect(page.getByRole('link', { name: 'Download Resume PDF' })).toHaveAttribute(
-      'href',
-      /Ravi_kanculakunta_-Sr_Front_End_Developer\.pdf$/,
-    );
+    await expect(page.getByRole('link', { name: 'Download Resume PDF' })).toHaveCount(0);
 
     const expectedWork = [
       'AgentLab — AI PR Review Agent',
       'Hydrogen e-Commerce',
       'Design System with Storybook',
       'Exposure',
-      'Curry Bowl',
-      '3D Planets with React Three Fiber',
-      'Brittanica',
     ];
     for (const title of expectedWork) {
       await expect(page.getByRole('link', { name: title })).toBeVisible();
