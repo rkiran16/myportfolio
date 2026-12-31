@@ -57,7 +57,6 @@ export interface PortfolioRecord {
   readonly statement: string;
   readonly intro: string;
   readonly avatar: ImageMetadata;
-  readonly resumePdfUrl: string;
   readonly skills: readonly string[];
   readonly contact: readonly ContactLink[];
   readonly workSamples: readonly WorkSample[];
@@ -76,8 +75,6 @@ export const portfolio: PortfolioRecord = {
   intro:
     'I work as a Senior Full Stack Engineer at General Motors, specializing in AI-augmented engineering — using LLMs and modern AI tooling to design, build, and ship faster and better. I started my career as an Adobe Flex developer, then moved into web development with HTML, JS, and CSS.',
   avatar: avatarImg,
-  resumePdfUrl:
-    '/Ravi_Kanculakunta_Resume.pdf',
   skills: [
     'React',
     'React Native',
