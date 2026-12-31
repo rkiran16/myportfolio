@@ -33,7 +33,6 @@ src/styles/global.css   Tailwind import + design tokens + base styles
 src/assets/             Images imported through Astro (optimized at build)
 public/                 Files served as-is (favicon, robots.txt)
 tests/                  Playwright suite
-ai-agents-lab/          SEPARATE app (see below) — not part of this site
 ```
 
 ## The patterns (follow these; don't invent new ones)
@@ -61,15 +60,11 @@ ai-agents-lab/          SEPARATE app (see below) — not part of this site
    what it does, why the platform/existing deps can't, and its size. Prefer
    deleting code to adding it.
 
-## ai-agents-lab/ is a separate app
+## External apps stay external
 
-`ai-agents-lab/` is an independent Next.js app with its own `package.json`,
-lockfile, and deployment. The root `tsconfig.json` excludes it on purpose.
-
-- Never import across the boundary in either direction.
-- Never add its dependencies to the root `package.json` (or vice versa).
-- Changes there follow its own README; portfolio changes should not need to
-  touch it. (It is slated to move to its own repository.)
+AgentLab and other showcased apps live in their own repositories
+(AgentLab: `rkiran16/ai-agents-lab`). This site only links to them —
+never vendor an app into this repo or add its dependencies here.
 
 ## Do not touch
 
