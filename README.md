@@ -38,23 +38,13 @@ src/
   styles/      Global styles
 public/        Files served as-is
 tests/         Playwright tests
-ai-agents-lab/ AgentLab app (see below)
 ```
 
-## AgentLab (`ai-agents-lab/`)
+## AgentLab
 
-A separate Next.js + TypeScript app showcasing AI agents:
-
-- **AI PR Review Agent** — fetches a public GitHub pull request, summarizes intent and risk with Claude Haiku, then deep-reviews it with Claude Sonnet, streaming severity-ranked findings. Includes per-step tracing of model, tokens, latency, and cost.
-- **Workflow Builder** — multi-step workflow templates (Repository Brief, Issue to Implementation Plan, Freeform Goal) with GitHub API tool gathering, a human edit checkpoint, and Markdown export.
-
-It is deployed as its own Vercel project with root directory `ai-agents-lab`. Live mode needs `ANTHROPIC_API_KEY` set server-side (see `ai-agents-lab/.env.example`); canned sample runs work without a key. See [`ai-agents-lab/README.md`](ai-agents-lab/README.md) for details.
-
-```bash
-cd ai-agents-lab
-npm ci
-npm run dev
-```
+AgentLab (AI PR Review Agent + Workflow Builder) lives in its own
+repository, [`rkiran16/ai-agents-lab`](https://github.com/rkiran16/ai-agents-lab),
+deployed separately on Vercel. This site only links to it.
 
 ## Deployment
 
