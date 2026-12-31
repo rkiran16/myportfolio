@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Rebuilt Portfolio (built static site)', () => {
-  test('renders corrected record with all seven Work samples and no deleted facts', async ({ page }) => {
+  test('renders corrected record with all seven Work samples and no deleted facts', async ({
+    page,
+  }) => {
     await page.goto('/');
 
     const bodyText = await page.locator('body').innerText();
@@ -31,12 +33,15 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
     for (const title of expectedWork) {
       await expect(page.getByRole('link', { name: title })).toBeVisible();
     }
-    await expect(
-      page.getByRole('link', { name: 'AgentLab — AI PR Review Agent' }),
-    ).toHaveAttribute('href', 'https://ai-agents-lab-jet.vercel.app/');
+    await expect(page.getByRole('link', { name: 'AgentLab — AI PR Review Agent' })).toHaveAttribute(
+      'href',
+      'https://ai-agents-lab-jet.vercel.app/',
+    );
   });
 
-  test('switches between Overview and Resume views with focus management and #resume deep-link', async ({ page }) => {
+  test('switches between Overview and Resume views with focus management and #resume deep-link', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.locator('#overview')).toBeVisible();
     await expect(page.locator('#resume')).toBeHidden();
@@ -55,7 +60,9 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
     await expect(page.locator('#overview')).toBeHidden();
   });
 
-  test('remains readable with JavaScript disabled (both views in sequence)', async ({ browser }) => {
+  test('remains readable with JavaScript disabled (both views in sequence)', async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
@@ -73,15 +80,18 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(200);
 
-    const activeTransforms = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>('[data-hero], [data-drift], .shot img')).filter(
-        (el) => getComputedStyle(el).transform !== 'none',
-      ).length,
+    const activeTransforms = await page.evaluate(
+      () =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>('[data-hero], [data-drift], .shot img'),
+        ).filter((el) => getComputedStyle(el).transform !== 'none').length,
     );
     expect(activeTransforms).toBe(0);
   });
 
-  test('passes WCAG 2.2 AA axe-core checks and has zero horizontal overflow across viewports', async ({ page }) => {
+  test('passes WCAG 2.2 AA axe-core checks and has zero horizontal overflow across viewports', async ({
+    page,
+  }) => {
     for (const viewport of [
       { width: 390, height: 844 },
       { width: 1366, height: 820 },
@@ -98,7 +108,10 @@ test.describe('Rebuilt Portfolio (built static site)', () => {
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );
-        expect(overflow, `horizontal overflow at ${viewport.width}px on ${path}`).toBeLessThanOrEqual(0);
+        expect(
+          overflow,
+          `horizontal overflow at ${viewport.width}px on ${path}`,
+        ).toBeLessThanOrEqual(0);
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
