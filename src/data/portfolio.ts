@@ -5,9 +5,6 @@ import agentLabImg from '../assets/work/agentlab.png';
 import shopifyImg from '../assets/work/shopify-hydrogen.png';
 import designSystemImg from '../assets/work/designsystem.png';
 import exposureImg from '../assets/work/exposure.png';
-import curryBowlImg from '../assets/work/currybowl.png';
-import planetsImg from '../assets/work/planets.jpg';
-import britannicaImg from '../assets/work/britannica.jpg';
 
 import awsCloudImg from '../assets/certs/aws-cloud-certificate.png';
 import awsDevImg from '../assets/certs/aws-developer-associate.png';
@@ -141,35 +138,6 @@ export const portfolio: PortfolioRecord = {
       url: 'https://exposure-eta.vercel.app',
       stack: ['React', 'Stripe', 'AWS', 'Sass'],
       image: exposureImg,
-      featured: false,
-    },
-    {
-      id: 'curry-bowl',
-      title: 'Curry Bowl',
-      description:
-        'Online food ordering with digital menus, so restaurant customers can place and pay for orders. Built with React.',
-      url: 'https://rkiran16.github.io/restaurant/',
-      stack: ['React'],
-      image: curryBowlImg,
-      featured: false,
-    },
-    {
-      id: '3d-planets',
-      title: '3D Planets with React Three Fiber',
-      description: '3D models of planets, built with React Three Fiber.',
-      url: 'https://3d-two-ruddy.vercel.app/',
-      stack: ['React', 'React Three Fiber'],
-      image: planetsImg,
-      featured: false,
-    },
-    {
-      id: 'brittanica',
-      title: 'Brittanica',
-      description:
-        'A responsive web application that displays information about countries. Built with JavaScript.',
-      url: 'https://rkiran16.github.io/britannica-countries/',
-      stack: ['JavaScript'],
-      image: britannicaImg,
       featured: false,
     },
   ],
